@@ -1,0 +1,7 @@
+{
+  // The library itself runs in the browser (wallet app, approve popup): no Node types, so `Buffer` & co. fail here.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": [] },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts", "src/test-support/**"]
+}

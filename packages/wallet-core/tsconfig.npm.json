@@ -1,0 +1,15 @@
+{
+  // The npm build (AG10b, scripts/npm-pack.ts): wallet-core's library as .js + .d.ts, copied into @nyknyc/agent's
+  // package (wallet-core itself is never published). Not used by the workspace; outDir is set by the script.
+  "extends": "./tsconfig.src.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "src",
+    "newLine": "lf",
+    "removeComments": false
+  },
+  "include": [],
+  "files": ["src/index.ts"]
+}

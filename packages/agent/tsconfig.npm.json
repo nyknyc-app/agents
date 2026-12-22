@@ -1,0 +1,15 @@
+{
+  // The npm build (AG10b, scripts/npm-pack.ts): .js + .d.ts from src/, `.ts` imports rewritten to `.js`. Not used by
+  // the workspace (it runs the .ts files directly); outDir is set by the script.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "..",
+    "newLine": "lf",
+    "removeComments": false
+  },
+  "include": [],
+  "files": ["src/index.ts"]
+}

@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+
+# Supply chain: exact versions only, nothing newer than 7 days, no install scripts.
+saveExact: true
+minimumReleaseAge: 10080
+strictDepBuilds: true

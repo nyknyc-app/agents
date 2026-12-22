@@ -1,0 +1,204 @@
+{
+  "_comment": "Frozen selector list for Zenland v2.",
+  "escrow": [
+    {
+      "selector": "0x2852b71c",
+      "signature": "accept()",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0xab040107",
+      "signature": "decline()",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0xa01e4a1f",
+      "signature": "cancelExpired()",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0xd2c9ea03",
+      "signature": "confirmFulfillment()",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0x4fd6137c",
+      "signature": "openDispute()",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0x314d2933",
+      "signature": "inviteAgent()",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0x57b456a6",
+      "signature": "claimAgentTimeout()",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0x0b8712c3",
+      "signature": "sellerClaim()",
+      "versions": [
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0xea4a8548",
+      "signature": "applyToOrder(string)",
+      "versions": [
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0x1fcf55ff",
+      "signature": "withdrawApplication()",
+      "versions": [
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0x6a816548",
+      "signature": "cancelOrder()",
+      "versions": [
+        2
+      ],
+      "mode": "silent"
+    },
+    {
+      "selector": "0x86d1a69f",
+      "signature": "release()",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "approver"
+    },
+    {
+      "selector": "0x0223fddc",
+      "signature": "sellerRefund()",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "approver"
+    },
+    {
+      "selector": "0x22586fc5",
+      "signature": "proposeSplit(uint256,uint256)",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "approver"
+    },
+    {
+      "selector": "0xe0473c34",
+      "signature": "approveSplit(uint256,uint256)",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "approver"
+    },
+    {
+      "selector": "0x30a31e21",
+      "signature": "agentResolve(uint256,uint256)",
+      "versions": [
+        1,
+        2
+      ],
+      "mode": "approver"
+    },
+    {
+      "selector": "0xbc7ff274",
+      "signature": "assignSeller(address)",
+      "versions": [
+        2
+      ],
+      "mode": "approver"
+    }
+  ],
+  "factory": [
+    {
+      "selector": "0x31b73542",
+      "signature": "approveOffer(bytes32)",
+      "mode": "silent"
+    },
+    {
+      "selector": "0x276e41c6",
+      "signature": "revokeOffer(bytes32)",
+      "mode": "silent"
+    },
+    {
+      "selector": "0xb81ff348",
+      "signature": "publishOffer((address,address,address,uint256,address,uint256,uint256,uint256,bytes32,string,bytes32,uint256,uint256,bool),bytes,string)",
+      "mode": "silent"
+    },
+    {
+      "selector": "0x679f160c",
+      "signature": "acceptOffer((address,address,address,uint256,address,uint256,uint256,uint256,bytes32,string,bytes32,uint256,uint256,bool),bytes)",
+      "mode": "approver"
+    },
+    {
+      "selector": "0xf93098a1",
+      "signature": "createOrder((bytes32,address,address,uint256,address,uint256,uint256,uint256,bytes32,string,uint256,address,bool),string)",
+      "mode": "approver"
+    },
+    {
+      "selector": "0x481b9531",
+      "signature": "acceptOfferWithPermit((address,address,address,uint256,address,uint256,uint256,uint256,bytes32,string,bytes32,uint256,uint256,bool),bytes,(uint256,uint8,bytes32,bytes32))",
+      "mode": "none"
+    },
+    {
+      "selector": "0xc9c68bd3",
+      "signature": "createOrderWithPermit((bytes32,address,address,uint256,address,uint256,uint256,uint256,bytes32,string,uint256,address,bool),string,(uint256,uint8,bytes32,bytes32))",
+      "mode": "none"
+    }
+  ],
+  "token": [
+    {
+      "selector": "0x095ea7b3",
+      "signature": "approve(address,uint256)",
+      "mode": "approver",
+      "rule": "spender = factory, only inside a Pay batch"
+    }
+  ],
+  "constants": {
+    "ROLE_OFFER": "0xf032fae8228384a8c56cf059b50c01b091dc4ab5bae320af6d97e70d1fc263b6",
+    "ROLE_ORDER": "0x0ed387bc35f438730563bc595aa5216e610427d2031f66e5100208e70f74537e",
+    "OFFER_TYPEHASH": "0xca40d6be13291cac85e380fd238127b15fdacfc6d9fabec51bae96a5ee0bc9b3",
+    "FACTORY_V2_STORAGE_SLOT": "0x881fe7a388264216ef202e24b4866c0cc8f70c5866298c39402cf3135ee12400"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["scripts/**/*.ts"],
+  // V14i: type-checked inside the clean partner app only (`just connector-packed-e2e`), against packages from npm.
+  "exclude": ["scripts/connector-app/"]
+}

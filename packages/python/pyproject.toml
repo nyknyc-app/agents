@@ -1,0 +1,70 @@
+# The Python SDK `nyknyc` (AG8, agents-plan.md; spec §14.3–§14.4). Publish prep (AG10b): a wheel only, built by
+# `just sdk-pack` from a staged copy that adds README.md (docs/agents/python.md, filled); never published from here. Two runtime
+# dependencies, pinned exactly and locked with hashes in uv.lock (requirements.txt for pip --require-hashes): why in
+# CLAUDE.md. `exclude-newer` keeps the 7-day rule (CLAUDE.md "Dependencies"): move it forward on purpose only.
+[project]
+name = "nyknyc"
+version = "0.1.0"
+description = "NYKNYC agent wallets for Python: an AI agent's own small wallet, fees paid by its owner (testnets)"
+requires-python = ">=3.11"
+dependencies = ["cryptography==51.0.1", "pycryptodome==4.8.0"]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "NYKNYC" }]
+keywords = ["nyknyc", "ai-agent", "wallet", "ethereum", "account-abstraction", "erc-4337"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://nyknyc.app"
+Documentation = "https://nyknyc.app/agents/python.md"
+Source = "https://github.com/nyknyc-app/agents"
+
+# uv's own build backend, pinned to the uv this repo pins (CI's UV_VERSION): `uv build` then uses the backend inside
+# uv itself, so building runs no downloaded code. Wheels only (no sdist).
+[build-system]
+requires = ["uv_build==0.12.23"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["mypy==2.4.1", "ruff==0.17.7"]
+
+[tool.uv]
+package = false
+# Wheels only: no sdist is ever built here, so no package code runs at install (CLAUDE.md "allowBuilds")
+no-build = true
+exclude-newer = "2026-12-15T00:00:00Z"
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+mypy_path = "src"
+files = ["src", "tests", "examples"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["Crypto", "Crypto.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "RUF", "PL", "SIM", "RET", "N"]
+# S101: asserts narrow types after a check that already raised; N818: ApiRefusal is the Node SDK's name.
+# S106: `token='USDC'` is a token symbol, not a password.
+ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR2004", "PLR0915", "S101", "S106", "N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S108"]
+
+[tool.ruff.format]
+quote-style = "single"

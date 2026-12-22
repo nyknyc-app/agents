@@ -1,0 +1,21 @@
+{
+  "name": "@nyknyc/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "nyknyc-mcp": "./src/main.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nyknyc/agent": "workspace:*",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
+  }
+}

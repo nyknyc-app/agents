@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+docs/
+contracts/
+*.md
+# The Python SDK (AG8): its virtualenv, and the vectors wallet-core writes (pnpm agent-vectors)
+packages/python/.venv/
+packages/python/tests/fixtures/

@@ -1,0 +1,6 @@
+{
+  // Runs in Node on the agent's machine (stdio, key files, env): Node types on.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src/**/*.ts", "local/**/*.ts"]
+}
