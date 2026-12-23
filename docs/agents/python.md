@@ -4,8 +4,7 @@ Gives your agent or program its own NYKNYC wallet from Python. Read [the guide](
 how agent wallets work, the owner's setup, fees and safety. It does the same as the [Node.js SDK](%ORIGIN%/agents/node.md),
 with the same settings and the same key file.
 
-**Status: preview.** Testnets only (`sepolia`, `arbitrum-sepolia`, `base-sepolia`) through %AGENT_SITE%. The package
-is not on PyPI yet; once it is: `pip install nyknyc`. Needs Python 3.11 or newer. Two dependencies, pinned with hashes:
+**Status: preview.** Testnets only (`sepolia`, `arbitrum-sepolia`, `base-sepolia`) through %AGENT_SITE%. Install: `pip install nyknyc`. Needs Python 3.11 or newer. Two dependencies, pinned with hashes:
 `cryptography` (the key signs inside OpenSSL) and `pycryptodome` (keccak). Plain synchronous calls, no asyncio.
 
 ## Settings

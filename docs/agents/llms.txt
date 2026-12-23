@@ -2,7 +2,7 @@
 
 > NYKNYC is a smart wallet with a Web2 feel. People sign in with Google or an email code and approve each transaction with one Face ID; network fees come from one gas balance. NYKNYC also gives AI agents and programs a wallet of their own: a few lines of Node.js or Python, or NYKNYC's MCP server in Claude Code, Cursor or any MCP client, and the agent can hold money, send it, call contracts and sign messages, while its owner pays the network fees and stays in charge.
 
-Status: preview. Agent wallets work on testnets only (Sepolia, Arbitrum Sepolia, Base Sepolia) through the test site %AGENT_SITE%. The packages `@nyknyc/agent` and `@nyknyc/mcp` are not on npm yet, and `nyknyc` is not on PyPI yet.
+Status: preview. Agent wallets work on testnets only (Sepolia, Arbitrum Sepolia, Base Sepolia) through the test site %AGENT_SITE%. Install: `npm install @nyknyc/agent` (Node.js), `pip install nyknyc` (Python), `npx -y @nyknyc/mcp` (the MCP server).
 
 Key facts for an AI agent:
 

@@ -24,7 +24,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://nyknyc.app"
-Documentation = "https://nyknyc.app/agents/python.md"
+Documentation = "https://new-home.nyknyc.app/agents/python.md"
 Source = "https://github.com/nyknyc-app/agents"
 
 # uv's own build backend, pinned to the uv this repo pins (CI's UV_VERSION): `uv build` then uses the backend inside

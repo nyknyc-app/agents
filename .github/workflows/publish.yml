@@ -6,7 +6,8 @@
 #   - npm: `npm stage publish` through trusted publishing (no npm token anywhere). Staged = not live: a maintainer still
 #     approves the version on npmjs.com with 2FA. Provenance is generated only from a public repository.
 #   - PyPI: `uv publish` through trusted publishing (no PyPI token anywhere).
-#   @nyknyc/mcp needs @nyknyc/agent of the same version to be live on npm first.
+#   @nyknyc/mcp needs @nyknyc/agent of the same version to be live on npm first: the very tarball its
+#   npm-shrinkwrap.json pins (the build is byte-for-byte reproducible, so this run's agent tarball is that one).
 #
 # Supply chain, as ci.yml: actions pinned by commit SHA, tools at fixed versions with SHA-256 checks.
 name: publish
@@ -115,8 +116,13 @@ jobs:
           tarball="$(ls sdk/nyknyc-mcp-*.tgz)"
           version="${tarball#sdk/nyknyc-mcp-}"
           version="${version%.tgz}"
-          # Its dependency must already be live, or nobody could install it.
-          npm view "@nyknyc/agent@${version}" version | grep -qx "${version}"
+          # Its dependency must already be live, or nobody could install it, and be the very tarball its
+          # npm-shrinkwrap.json pins (AG10c), or npm would refuse it (EINTEGRITY).
+          live="$(npm view "@nyknyc/agent@${version}" dist.integrity)"
+          pinned="$(tar -xzOf "$tarball" package/npm-shrinkwrap.json |
+            node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).packages["node_modules/@nyknyc/agent"].integrity')"
+          echo "@nyknyc/agent ${version} on npm: ${live}; pinned: ${pinned}"
+          [ -n "$live" ] && [ "$live" = "$pinned" ]
           npm stage publish --access public --provenance "$tarball"
 
       - name: Install uv

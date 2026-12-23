@@ -5,8 +5,8 @@ from it, and the network fees come from your NYKNYC gas balance. You can see eve
 money back with Face ID.
 
 **Status: preview.** Agent wallets work on testnets only (Sepolia, Arbitrum Sepolia, Base Sepolia), through the test
-site %AGENT_SITE%. The Node.js SDK `@nyknyc/agent` and the MCP server `@nyknyc/mcp` are not on npm yet, nor the
-Python SDK `nyknyc` on PyPI. Testnet money has no value: try things freely.
+site %AGENT_SITE%. Install the Node.js SDK with `npm install @nyknyc/agent`, the Python SDK
+with `pip install nyknyc`; the MCP server runs with `npx -y @nyknyc/mcp`. Testnet money has no value: try things freely.
 
 ## How it works
 

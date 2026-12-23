@@ -3,8 +3,7 @@
 Gives your agent or program its own NYKNYC wallet from Node.js. Read [the guide](%ORIGIN%/agents/guide.md) first for
 how agent wallets work, the owner's setup, fees and safety.
 
-**Status: preview.** Testnets only (`sepolia`, `arbitrum-sepolia`, `base-sepolia`) through %AGENT_SITE%. The package
-is not on npm yet; once it is: `npm install @nyknyc/agent`. Needs Node.js 24 or newer, ES modules
+**Status: preview.** Testnets only (`sepolia`, `arbitrum-sepolia`, `base-sepolia`) through %AGENT_SITE%. Install: `npm install @nyknyc/agent`. Needs Node.js 24 or newer, ES modules
 (`"type": "module"`).
 
 ## Settings

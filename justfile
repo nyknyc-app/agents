@@ -15,6 +15,11 @@ check: format-check lint typecheck python-check sdk-pack
 # all tests: TypeScript (vitest) and Python (unittest)
 test: ts-test python-test
 
+# packages/mcp/npm-shrinkwrap.json: the MCP command's whole dependency tree, pinned to pnpm-lock.yaml's versions
+# (network: npm read); `just sdk-pack` says when it is stale
+mcp-shrinkwrap:
+    node scripts/mcp-shrinkwrap.ts
+
 format:
     pnpm exec prettier --write .
 

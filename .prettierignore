@@ -1,4 +1,6 @@
 pnpm-lock.yaml
+# AG10c: written by scripts/mcp-shrinkwrap.ts, as npm writes lockfiles
+packages/mcp/npm-shrinkwrap.json
 docs/
 contracts/
 *.md

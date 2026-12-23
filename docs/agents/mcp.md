@@ -5,8 +5,8 @@ Gives the AI assistant in Claude Code, Cursor, Claude Desktop or any MCP client 
 would hold your agent's key. Read [the guide](%ORIGIN%/agents/guide.md) first for how agent wallets work, the
 owner's setup, fees and safety.
 
-**Status: preview.** Testnets only (`sepolia`, `arbitrum-sepolia`, `base-sepolia`) through %AGENT_SITE%. The package
-is not on npm yet; once it is, the command is `npx -y @nyknyc/mcp`. Needs Node.js 24 or newer.
+**Status: preview.** Testnets only (`sepolia`, `arbitrum-sepolia`, `base-sepolia`) through %AGENT_SITE%. The command is `npx -y @nyknyc/mcp`; the package carries its own lockfile (`npm-shrinkwrap.json`), so npm
+installs exactly the dependency versions NYKNYC tested it with. Needs Node.js 24 or newer.
 
 ## Add it
 

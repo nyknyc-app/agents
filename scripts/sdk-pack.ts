@@ -14,12 +14,15 @@
 //   `viem` as peer ranges whose lower ends `just connector-packed-e2e` installs and checks; a browser package: no
 //   Node built-ins, no `engines`. Its own version (0.2.x continues v1's 0.1.x on npm) and its own repository (v1's).
 //
-// The SDKs' README is its page of the agent docs (docs/agents/), filled as nyknyc.app serves it. The generated
+// The SDKs' README is its page of the agent docs (docs/agents/) as it reads once published (AG10c,
+// scripts/agent-docs-published.ts), its links to the docs on `DOCS_ORIGIN`. `@nyknyc/mcp` carries
+// packages/mcp/npm-shrinkwrap.json (scripts/mcp-shrinkwrap.ts) with the built `@nyknyc/agent`'s integrity. The generated
 // package.json has no `private` and exact dependency versions; the workspace package.json files keep `private: true`
 // so a stray `pnpm publish -r` can't publish the workspace's .ts sources.
 //
 // Run: `node scripts/sdk-pack.ts` (no network). Prints the three files; exits 1 on any problem.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   cpSync,
   existsSync,
@@ -31,11 +34,15 @@ import {
 } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { DEFAULT_API_URL } from '../packages/agent/src/agent.ts';
+import { agentDocsAt } from './agent-docs-published.ts';
 import {
   importProblems,
   npmFileProblems,
   peerRangeProblems,
+  pnpmLocked,
+  shrinkwrapProblems,
   versionProblems,
+  withSiblingIntegrity,
   wheelFileProblems,
   wheelMetadataProblems,
 } from './sdk-pack-rules.ts';
@@ -49,6 +56,12 @@ export const SOURCE_REPO = 'https://github.com/nyknyc-app/agents';
 /** The connector's repository on npm since v1 0.1.x (public; v2's source is not in it yet: docs/v14i/README.md). */
 export const CONNECTOR_REPO = 'https://github.com/nyknyc-app/wagmi-connector';
 const HOMEPAGE = 'https://nyknyc.app';
+/**
+ * Where the READMEs link to the agent docs (AG10c): the testnet homepage new-home.nyknyc.app serves them since VR1;
+ * nyknyc.app/agents/ answers 404 until the homepage switch (docs/v14h D). A README is frozen at publish, so this
+ * testnet preview points at the testnet homepage; a version after the switch can point at nyknyc.app.
+ */
+export const DOCS_ORIGIN = 'https://new-home.nyknyc.app';
 
 const ROOT = join(import.meta.dirname, '..');
 const OUT = join(ROOT, 'dist', 'sdk');
@@ -119,11 +132,14 @@ function filesUnder(dir: string): string[] {
   return found.sort();
 }
 
-/** A page of docs/agents/ filled as nyknyc.app serves it (apps/home `src/agent-docs.ts`). */
+/** A page of docs/agents/ as it reads once published, filled as the homepage serves it (apps/home `src/agent-docs.ts`). */
 function agentDoc(page: string): string {
-  return readFileSync(join(ROOT, 'docs', 'agents', `${page}.md`), 'utf8')
-    .replaceAll('%ORIGIN%', HOMEPAGE)
+  const text = agentDocsAt(readFileSync(join(ROOT, 'docs', 'agents', `${page}.md`), 'utf8'), true)
+    .replaceAll('%ORIGIN%', DOCS_ORIGIN)
     .replaceAll('%AGENT_SITE%', DEFAULT_API_URL);
+  const left = /%[A-Z_]+%/u.exec(text);
+  if (left !== null) problems.push(`docs/agents/${page}.md: unfilled ${left[0]}`);
+  return text;
 }
 
 function tsc(project: string, outDir: string): void {
@@ -154,7 +170,11 @@ function rewriteWalletCore(distDir: string): void {
 /** The generated package.json; `node: null` = a browser package (no `engines`). */
 function packageJson(
   fields: Record<string, unknown>,
-  { repo = SOURCE_REPO, node = '>=24' }: { repo?: string; node?: string | null } = {},
+  {
+    repo = SOURCE_REPO,
+    node = '>=24',
+    files = ['dist'],
+  }: { repo?: string; node?: string | null; files?: readonly string[] } = {},
 ): string {
   return `${JSON.stringify(
     {
@@ -164,7 +184,7 @@ function packageJson(
       repository: { type: 'git', url: `git+${repo}.git` },
       type: 'module',
       ...(node === null ? {} : { engines: { node } }),
-      files: ['dist'],
+      files,
       publishConfig: { access: 'public' },
     },
     null,
@@ -179,11 +199,15 @@ function packageJson(
 function packNpm(
   stageDir: string,
   dependencies: Record<string, string>,
-  { peers = {}, browser = false }: { peers?: Record<string, string>; browser?: boolean } = {},
+  {
+    peers = {},
+    browser = false,
+    shrinkwrap = false,
+  }: { peers?: Record<string, string>; browser?: boolean; shrinkwrap?: boolean } = {},
 ): string {
   const staged = filesUnder(stageDir);
   const name = relative(STAGE, stageDir);
-  problems.push(...npmFileProblems(staged).map((problem) => `${name}: ${problem}`));
+  problems.push(...npmFileProblems(staged, { shrinkwrap }).map((problem) => `${name}: ${problem}`));
   problems.push(...versionProblems(dependencies).map((problem) => `${name}: ${problem}`));
   problems.push(...peerRangeProblems(peers).map((problem) => `${name}: ${problem}`));
   for (const file of staged.filter((path) => path.endsWith('.js') || path.endsWith('.d.ts')))
@@ -269,22 +293,47 @@ copyBuilt(join(BUILD, 'mcp', 'mcp', 'src'), join(mcpStage, 'dist'));
 const mcpDependencies = sorted({ ...mcp.dependencies, '@nyknyc/agent': agent.version });
 writeFileSync(
   join(mcpStage, 'package.json'),
-  packageJson({
-    name: '@nyknyc/mcp',
-    version: mcp.version,
-    description:
-      "NYKNYC's MCP server: your AI agent's own wallet in Claude, Cursor or any MCP client (local, stdio)",
-    keywords: ['nyknyc', 'mcp', 'model-context-protocol', 'ai-agent', 'wallet', 'ethereum'],
-    bin: { 'nyknyc-mcp': 'dist/main.js' },
-    exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
-    dependencies: mcpDependencies,
-  }),
+  packageJson(
+    {
+      name: '@nyknyc/mcp',
+      version: mcp.version,
+      description:
+        "NYKNYC's MCP server: your AI agent's own wallet in Claude, Cursor or any MCP client (local, stdio)",
+      keywords: ['nyknyc', 'mcp', 'model-context-protocol', 'ai-agent', 'wallet', 'ethereum'],
+      bin: { 'nyknyc-mcp': 'dist/main.js' },
+      exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
+      dependencies: mcpDependencies,
+    },
+    { files: ['dist', 'npm-shrinkwrap.json'] },
+  ),
+);
+// The command's whole tree, pinned (scripts/mcp-shrinkwrap.ts): checked, then the built agent tarball's integrity in.
+const shrinkwrapFile = join(ROOT, 'packages', 'mcp', 'npm-shrinkwrap.json');
+const shrinkwrap = readObject(shrinkwrapFile);
+const shrinkwrapIssues = shrinkwrapProblems(shrinkwrap, {
+  name: '@nyknyc/mcp',
+  version: mcp.version,
+  dependencies: mcpDependencies,
+  sibling: { name: '@nyknyc/agent', version: agent.version, dependencies: agentDependencies },
+  locked: pnpmLocked(readFileSync(join(ROOT, 'pnpm-lock.yaml'), 'utf8')),
+});
+problems.push(...shrinkwrapIssues.map((problem) => `packages/mcp/npm-shrinkwrap.json: ${problem}`));
+if (shrinkwrapIssues.length > 0)
+  problems.push(
+    'packages/mcp/npm-shrinkwrap.json is stale: run `just mcp-shrinkwrap` (network: npm read)',
+  );
+const agentIntegrity = `sha512-${createHash('sha512')
+  .update(readFileSync(join(OUT, agentTarball)))
+  .digest('base64')}`;
+writeFileSync(
+  join(mcpStage, 'npm-shrinkwrap.json'),
+  `${JSON.stringify(withSiblingIntegrity(shrinkwrap, '@nyknyc/agent', agentIntegrity), null, 2)}\n`,
 );
 writeFileSync(join(mcpStage, 'README.md'), agentDoc('mcp'));
 cpSync(join(ROOT, 'packages', 'mcp', 'LICENSE'), join(mcpStage, 'LICENSE'));
 if (!readFileSync(join(mcpStage, 'dist', 'main.js'), 'utf8').startsWith('#!/usr/bin/env node\n'))
   problems.push('mcp: dist/main.js has no `#!/usr/bin/env node` line');
-const mcpTarball = packNpm(mcpStage, mcpDependencies);
+const mcpTarball = packNpm(mcpStage, mcpDependencies, { shrinkwrap: true });
 
 // --- @nyknyc/wagmi-connector (not in the exported agents repository) ---
 function packConnector(): string {
