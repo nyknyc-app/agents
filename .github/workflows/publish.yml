@@ -108,13 +108,14 @@ jobs:
 
       - name: Stage @nyknyc/agent on npm (a maintainer approves it on npmjs.com)
         if: inputs.package == '@nyknyc/agent'
-        run: npm stage publish --access public --provenance sdk/nyknyc-agent-*.tgz
+        # `./`: npm reads a bare `sdk/x.tgz` as the GitHub repository sdk/x.tgz
+        run: npm stage publish --access public --provenance ./sdk/nyknyc-agent-*.tgz
 
       - name: Stage @nyknyc/mcp on npm (a maintainer approves it on npmjs.com)
         if: inputs.package == '@nyknyc/mcp'
         run: |
-          tarball="$(ls sdk/nyknyc-mcp-*.tgz)"
-          version="${tarball#sdk/nyknyc-mcp-}"
+          tarball="$(ls ./sdk/nyknyc-mcp-*.tgz)"
+          version="${tarball#./sdk/nyknyc-mcp-}"
           version="${version%.tgz}"
           # Its dependency must already be live, or nobody could install it, and be the very tarball its
           # npm-shrinkwrap.json pins (AG10c), or npm would refuse it (EINTEGRITY).
